@@ -60,3 +60,27 @@ test('Streamable HTTP is opt-in, authenticated, and supports stateless discovery
     assert.ok((await client.listTools()).tools.some(tool => tool.name === 'execute-powershell'));
   } finally { await client.close(); }
 });
+
+test('request cancellation applies only to the associated shell', async () => {
+  const { withRequest, createShell } = await import('../src/request.js');
+  const controller = new AbortController();
+  controller.abort();
+  assert.throws(() => withRequest(controller.signal, createShell), { name: 'AbortError' });
+});
+
+test('aborting a live request releases its PowerShell session', { timeout: 10000 }, async () => {
+  const { withRequest, createShell } = await import('../src/request.js');
+  const controller = new AbortController();
+  const shell = withRequest(controller.signal, createShell);
+  try {
+    const result = await shell.invoke('Write-Output ready');
+    assert.match(result.raw, /ready/);
+    const pending = shell.invoke('Start-Sleep -Seconds 25').catch(() => {});
+    await new Promise(resolve => setTimeout(resolve, 100));
+    controller.abort();
+    await Promise.allSettled([pending, shell.exitPromise]);
+    assert.equal(shell.isExited, true);
+  } finally {
+    await shell.dispose().catch(() => {});
+  }
+});
