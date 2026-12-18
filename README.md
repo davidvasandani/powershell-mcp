@@ -278,3 +278,13 @@ and update the authorized clients.
 HTTP tool requests have a 60-second deadline. Disconnecting disposes the
 request shell. Commands can have lasting effects and independently started
 processes may continue. Check state before retrying.
+
+### Pin the proxy upstream
+
+For a shared machine use `npm run start:http -- --tls-dir <protected directory>`.
+Supply a PKCS#12 server certificate in `server.pfx` and its passphrase in a
+UTF-8 file called `password`. Restrict both to administrators and the service
+account. Configure the proxy to trust only the issued public certificate and
+check its exact DNS name at each connection. Keep the same loopback Host
+header. Missing or unreadable TLS material fails startup. This keeps a
+different process on a recycled port from receiving a client credential.
