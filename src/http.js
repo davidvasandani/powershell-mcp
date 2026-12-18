@@ -1,14 +1,16 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer as createHttpServer } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { withRequest } from './request.js';
 import { createServer } from './mcp.js';
 
 // Only accept the loopback proxy's Host. Browser clients are intentionally unsupported.
-export function createListener(tokenHash) {
+export function createListener(tokenHash, tls) {
   if (!/^[a-f0-9]{64}$/.test(tokenHash)) throw new Error('Missing or invalid SHA-256 credential digest');
   const expected = Buffer.from(tokenHash, 'hex');
-  const listener = createHttpServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) => {
+  const listen = tls ? createHttpsServer : createHttpServer;
+  const listener = listen({ ...tls, requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) => {
     const deny = (status, headers = {}) => res.writeHead(status, headers).end();
     res.setHeader('Cache-Control', 'no-store');
     if (req.url !== '/mcp') return deny(404);

@@ -4,7 +4,7 @@ import { registerSystemTools } from './tools/system-tools.js';
 import { registerFileTools } from './tools/file-tools.js';
 
 export function createServer() {
-  const server = new McpServer({ name: 'powershell-mcp-server', version: '1.2.1' });
+  const server = new McpServer({ name: 'powershell-mcp-server', version: '1.2.2' });
   registerPowerShellTools(server);
   registerSystemTools(server);
   registerFileTools(server);

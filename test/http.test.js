@@ -84,3 +84,7 @@ test('aborting a live request releases its PowerShell session', { timeout: 10000
     await shell.dispose().catch(() => {});
   }
 });
+
+test('invalid TLS input never falls back to an HTTP listener', () => {
+  assert.throws(() => createListener('a'.repeat(64), { pfx: Buffer.from('invalid') }));
+});
