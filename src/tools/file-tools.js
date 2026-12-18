@@ -1,16 +1,11 @@
-import { PowerShell } from 'node-powershell';
+import { createShell } from '../request.js';
 import { z } from 'zod';
 
 /**
  * Execute a file system command safely
  */
 async function executeFileCommand(command) {
-  const ps = new PowerShell({
-    executableOptions: {
-      '-ExecutionPolicy': 'Bypass',
-      '-NoProfile': true,
-    }
-  });
+  const ps = createShell();
   
   try {
     const result = await ps.invoke(command);

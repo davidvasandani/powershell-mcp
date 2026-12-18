@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer as createHttpServer } from 'node:http';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { withRequest } from './request.js';
 import { createServer } from './mcp.js';
 
 // Only accept the loopback proxy's Host. Browser clients are intentionally unsupported.
@@ -45,10 +46,24 @@ export function createListener(tokenHash) {
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
     });
-    res.once('close', () => { void server.close().catch(() => {}); });
+    const lifetime = new AbortController();
+    const deadline = setTimeout(() => {
+      lifetime.abort();
+      if (!res.headersSent) deny(504);
+      else res.destroy();
+    }, 60000);
+    res.once('close', () => {
+      clearTimeout(deadline);
+      lifetime.abort();
+      void server.close().catch(() => {});
+    });
+    if (res.destroyed) {
+      clearTimeout(deadline);
+      return;
+    }
     try {
       await server.connect(transport);
-      await transport.handleRequest(req, res, body);
+      await withRequest(lifetime.signal, () => transport.handleRequest(req, res, body));
     } catch {
       if (!res.headersSent) deny(500);
       else res.destroy();

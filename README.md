@@ -31,7 +31,7 @@ A comprehensive Model Context Protocol (MCP) server that enables Claude and othe
 ## 📋 **Prerequisites**
 
 - **Windows** 10/11 or Windows Server 2016+
-- **Node.js** 18.0.0 or higher
+- **Node.js** 22.0.0 or higher
 - **PowerShell** 5.1+ or PowerShell Core 7+
 - **Claude Desktop** application
 
@@ -170,7 +170,7 @@ The server uses this configuration (automatically applied by setup):
 
 ## 🛡️ **Security Features**
 
-- **Safe Execution**: Uses `-ExecutionPolicy Bypass` and `-NoProfile` for security
+- **Script policy**: Starting in 1.2.1 both transports start PowerShell without a profile and honor the host execution policy. Restricted hosts can run commands but may reject local script files. Use scripts approved by the device administrator.
 - **Input Validation**: All inputs validated with Zod schemas
 - **Session Management**: PowerShell sessions properly disposed after use
 - **Error Handling**: Comprehensive error handling prevents system issues
@@ -180,7 +180,7 @@ The server uses this configuration (automatically applied by setup):
 
 ### Server won't start
 ```bash
-# Check Node.js version (need 18+)
+# Check Node.js version (need 22+)
 node --version
 
 # Check dependencies
@@ -274,3 +274,7 @@ Anyone with the credential and network access can issue PowerShell commands
 as the service user. Do not run as an administrator or expose to the Internet.
 To rotate the credential, replace the configured digest, restart the process,
 and update the authorized clients.
+
+HTTP tool requests have a 60-second deadline. Disconnecting disposes the
+request shell. Commands can have lasting effects and independently started
+processes may continue. Check state before retrying.

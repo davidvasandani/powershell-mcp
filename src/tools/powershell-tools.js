@@ -1,23 +1,11 @@
-import { PowerShell } from 'node-powershell';
+import { createShell } from '../request.js';
 import { z } from 'zod';
-
-/**
- * Create and configure a PowerShell instance
- */
-function createPowerShellInstance() {
-  return new PowerShell({
-    executableOptions: {
-      '-ExecutionPolicy': 'Bypass',
-      '-NoProfile': true,
-    }
-  });
-}
 
 /**
  * Execute a PowerShell command safely
  */
 async function executePowerShellCommand(command, workingDirectory = null) {
-  const ps = createPowerShellInstance();
+  const ps = createShell();
   
   try {
     if (workingDirectory) {
