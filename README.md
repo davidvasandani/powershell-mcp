@@ -252,3 +252,25 @@ MIT License - see [LICENSE](LICENSE) file for details.
 **Made with ❤️ for the Claude and PowerShell communities**
 
 ⚠️ **Important**: This tool provides direct access to PowerShell commands. Use responsibly and be aware of security implications.
+
+## Optional private Streamable HTTP transport
+
+The default command still uses stdio. For a trusted private client, run
+`npm run start:http` under a dedicated unprivileged Windows identity with
+`POWERSHELL_MCP_TOKEN_SHA256` set to the lowercase hex SHA-256 digest of a
+random 32-byte base64url bearer token (without padding). Hash the token text
+without a newline. Keep the token itself only in the client secret store.
+The server refuses to start without a valid digest.
+
+The HTTP listener binds only to `127.0.0.1:8001`. Use an authenticated,
+network-restricted TLS reverse proxy that preserves Authorization, rewrites
+Host to `127.0.0.1:8001`, and never logs request headers or bodies.
+Native clients POST to `/mcp` with `Authorization: Bearer <token>`.
+This transport uses stateless JSON responses, rejects browser Origins and
+batches, and limits each request to 1 MiB. Run `npm run test:http` to check
+authentication, isolation, initialization and tool discovery.
+
+Anyone with the credential and network access can issue PowerShell commands
+as the service user. Do not run as an administrator or expose to the Internet.
+To rotate the credential, replace the configured digest, restart the process,
+and update the authorized clients.

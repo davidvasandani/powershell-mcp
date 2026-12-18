@@ -1,13 +1,15 @@
 {
   "name": "powershell-mcp-server",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "A comprehensive Model Context Protocol (MCP) server that enables Claude and other LLM applications to execute PowerShell commands, scripts, and system operations on Windows systems.",
   "main": "src/server.js",
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
     "test": "node test-server.js",
-    "diagnose": "node diagnose.bat"
+    "diagnose": "node diagnose.bat",
+    "start:http": "node src/serve-http.js",
+    "test:http": "node --test test/http.test.js"
   },
   "keywords": [
     "mcp",
@@ -39,11 +41,10 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "node-powershell": "^5.0.1",
-    "zod": "^3.22.0"
+    "zod": "4.6.7"
   },
-  "devDependencies": {},
   "files": [
     "src/",
     "scripts/",
